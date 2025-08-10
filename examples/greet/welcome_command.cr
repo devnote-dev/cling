@@ -4,6 +4,8 @@ class WelcomeCommand < Cling::Command
     @summary = @description = "sends a friendly welcome message"
 
     add_argument "name", description: "the name of the person to greet", required: true
+    add_option 'h', "help", description: "sends help information"
+
     # this will inherit the header and footer properties
     @inherit_borders = true
     # this will NOT inherit the parent flag options

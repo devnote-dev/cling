@@ -19,6 +19,9 @@ class WelcomeCommand < Cling::Command
   def setup : Nil
     @name = "welcome"
     @summary = @description = "sends a friendly welcome message"
+
+    add_argument "name", description: "the name of the person to greet", required: true
+    add_option 'h', "help", description: "sends help information"
   end
 
   def run(arguments : Cling::Arguments, options : Cling::Options) : Nil
@@ -26,9 +29,14 @@ class WelcomeCommand < Cling::Command
 end
 
 command_with_subcommand = GreetCommand.new
-command_with_subcommand.add_command WelcomeCommand.new
-
 command_without_subcommand = GreetCommand.new
+
+subcommand = WelcomeCommand.new
+command_with_subcommand.add_command subcommand
+
+sub_subcommand = WelcomeCommand.new
+subcommand.add_command sub_subcommand
+
 formatter = Cling::Formatter.new
 
 describe Cling::Formatter do
@@ -90,6 +98,18 @@ describe Cling::Formatter do
     String.build do |io|
       formatter.format_usage(command_without_subcommand, io)
     end.should eq "Usage:\n\tgreet <arguments> [options]\n\n"
+  end
+
+  it "generates a usage section for subcommand" do
+    String.build do |io|
+      formatter.format_usage(subcommand, io)
+    end.should eq "Usage:\n\tgreet welcome <command> <arguments> [options]\n\n"
+  end
+
+  it "generates a usage section for nested subcommand" do
+    String.build do |io|
+      formatter.format_usage(sub_subcommand, io)
+    end.should eq "Usage:\n\tgreet welcome welcome <arguments> [options]\n\n"
   end
 
   it "generates an arguments section" do
