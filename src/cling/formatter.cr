@@ -64,11 +64,7 @@ module Cling
       if command.usage.empty?
         io << "\n\t"
 
-        if parent = command.parent
-          print_parent_command_usage(command, io)
-        end
-
-        io << command.name
+        print_command_names(command, io)
 
         unless command.children.empty?
           io << " <command>"
@@ -172,21 +168,14 @@ module Cling
       io << footer << "\n\n"
     end
 
-    private def print_parent_command_usage(command : Command, io : IO) : Nil
-      current_command = command
-
-      commands = Array(String).new
-
-      loop do
-        break unless parent = current_command.parent
-
-        current_command = parent
-        commands << current_command.name
+    # Recursively prints all command names, including parent commands.
+    private def print_command_names(command : Command, io : IO) : Nil
+      if parent = command.parent
+        print_command_names(parent, io)
       end
 
-      commands.reverse_each do |command_name|
-        io << command_name << " "
-      end
+      io << " " if parent
+      io << command.name
     end
   end
 end
