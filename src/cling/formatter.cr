@@ -62,7 +62,10 @@ module Cling
       io << "Usage:"
 
       if command.usage.empty?
-        io << "\n\t" << command.name
+        io << "\n\t"
+
+        print_command_names(command, io)
+
         unless command.children.empty?
           io << " <command>"
         end
@@ -163,6 +166,16 @@ module Cling
     def format_footer(command : Command, io : IO) : Nil
       return unless footer = command.footer
       io << footer << "\n\n"
+    end
+
+    # Recursively prints all command names, including parent commands.
+    private def print_command_names(command : Command, io : IO) : Nil
+      if parent = command.parent
+        print_command_names(parent, io)
+      end
+
+      io << " " if parent
+      io << command.name
     end
   end
 end
